@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import jwksRsa from 'jwks-rsa';
 import cors from 'cors';
+import axios from 'axios';
 
 // Extend Express Request interface to include user property
 interface AuthRequest extends Request {
@@ -81,11 +82,31 @@ const validateJwt = async (req: AuthRequest, res: Response, next: NextFunction):
 };
 
 // Protected route
-app.get('/api/protected', validateJwt, (req: AuthRequest, res: Response) => {
-  res.json({
-    message: 'Access granted to protected resource',
-    user: req.user
-  });
+app.post('/send-message', validateJwt, async (req: AuthRequest, res: Response) => {
+try {
+    const apiKey = 'xai-BPgdQsLN7oJ2y4qFmMBmLiDjWtB28zAqzCLg3Ko3M2ALodwyKLmXdiOxuyioeiajU6vQkv8ClLIMhs1C'
+    if (!apiKey) {
+      return res.status(500).json({ message: 'API key not configured' });
+    }
+
+    const targetUrl = 'https://api.x.ai/v1/chat/completions'; // Replace with your protected API URL
+    const response = await axios.post(targetUrl, req.body,{
+      headers: {
+        Authorization: 'Bearer ' + apiKey, // Use API key in a custom header
+      },
+    });
+
+    res.json(
+      response.data
+    );
+  } catch (error: any) {
+    if (error.response) {
+      console.log('Error response from target API:', error.response);
+      return res.status(error.response.status).json({ message: error.response.data.message || 'Proxy error' });
+    }
+    console.error('Error proxying request:', error.message);
+    res.status(500).json({ message: 'Internal server error'  });
+  }
 });
 
 // Public route
