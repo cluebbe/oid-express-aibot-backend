@@ -3,6 +3,10 @@ import jwt, { JwtPayload } from 'jsonwebtoken';
 import jwksRsa from 'jwks-rsa';
 import cors from 'cors';
 import axios from 'axios';
+import * as dotenv from 'dotenv';
+import { config } from 'dotenv';
+
+config(); //
 
 // Extend Express Request interface to include user property
 interface AuthRequest extends Request {
@@ -84,7 +88,7 @@ const validateJwt = async (req: AuthRequest, res: Response, next: NextFunction):
 // Protected route
 app.post('/send-message', validateJwt, async (req: AuthRequest, res: Response) => {
 try {
-    const apiKey = 'xai-BPgdQsLN7oJ2y4qFmMBmLiDjWtB28zAqzCLg3Ko3M2ALodwyKLmXdiOxuyioeiajU6vQkv8ClLIMhs1C'
+    const apiKey:  string | undefined = process.env.GROK_API_KEY;
     if (!apiKey) {
       return res.status(500).json({ message: 'API key not configured' });
     }
